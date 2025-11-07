@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Volta comigo?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      font-family: Arial, sans-serif;
+      color: white;
+      overflow: hidden;
+      background-image: url('https://upload.wikimedia.org/wikipedia/commons/5/55/Neymar_2018.jpg');
+      background-size: cover;
+      background-position: center;
+      transition: background 0.5s ease;
+    }
+
+    body.blur {
+      background-color: rgba(0,0,0,0.6);
+      background-blend-mode: darken;
+    }
+
+    h1 {
+      font-size: 4em;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px #000;
+      text-align: center;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      position: relative;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 1.5em;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 100px;
+    }
+
+    #sim { background-color: #4CAF50; color: white; z-index: 1; position: relative; }
+    #nao { background-color: #f44336; color: white; z-index: 2; position: absolute; }
+
+    .second-screen {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      background-image: url('https://upload.wikimedia.org/wikipedia/commons/1/17/Happy_dog.jpg');
+      background-size: cover;
+      background-position: center;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .second-screen h1 {
+      font-size: 4em;
+      color: yellow;
+      text-shadow: 2px 2px 8px #000;
+      animation: pulse 1s infinite;
+      text-align: center;
+      padding: 0 10px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 3em; margin-bottom: 20px; }
+      button { padding: 12px 20px; font-size: 1.2em; }
+      .second-screen h1 { font-size: 3em; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Volta comigo?</h1>
+  <div class="buttons">
+    <button id="sim">Sim</button>
+    <button id="nao">Não</button>
+  </div>
+
+  <div class="second-screen" id="secondScreen">
+    <h1>Te amo!</h1>
+  </div>
+
+  <!-- Áudio do meme (risada) -->
+  <audio id="laugh" src="https://actions.google.com/sounds/v1/human/laugh_short.ogg"></audio>
+
+  <script>
+    const nao = document.getElementById('nao');
+    const sim = document.getElementById('sim');
+    const screen = document.getElementById('secondScreen');
+    const body = document.body;
+    const laugh = document.getElementById('laugh');
+
+    // Inicializa posição do botão "Não"
+    nao.style.top = "0px";
+    nao.style.left = "150px";
+
+    function moveNao() {
+      laugh.currentTime = 0;
+      laugh.play();
+
+      const naoWidth = nao.offsetWidth;
+      const naoHeight = nao.offsetHeight;
+      const simRect = sim.getBoundingClientRect();
+
+      let x, y;
+      let overlap;
+
+      do {
+        x = Math.random() * (window.innerWidth - naoWidth - 10);
+        y = Math.random() * (window.innerHeight - naoHeight - 10);
+
+        const naoRect = {left: x, right: x + naoWidth, top: y, bottom: y + naoHeight};
+        overlap = !(naoRect.right < simRect.left || naoRect.left > simRect.right || 
+                    naoRect.bottom < simRect.top || naoRect.top > simRect.bottom);
+      } while(overlap);
+
+      nao.style.left = x + 'px';
+      nao.style.top = y + 'px';
+    }
+
+    // Só se move quando clicado ou tocado
+    nao.addEventListener('click', moveNao);
+    nao.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNao();
+    });
+
+    // Botão "Sim" leva à segunda tela
+    sim.addEventListener('click', () => {
+      body.classList.add('blur');
+      document.querySelector('.buttons').style.display = 'none';
+      document.querySelector('h1').style.display = 'none';
+      screen.style.display = 'flex';
+    });
+  </script>
+</body>
+</html>
